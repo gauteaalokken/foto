@@ -37,9 +37,11 @@ function lastHeicKonverterer() {
 }
 
 // --- DATA MODEL ---
+const CAL_YEAR = 2027;
 const MONTH_NAMES = ["Januar", "Februar", "Mars", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Desember"];
 const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
+// Nøkkel: "månedsindeks-dag" (januar = 0). Påskedag 2027 er 28. mars.
 const HOLIDAYS_2027 = {
     "0-1": "1. nyttårsdag",
     "2-21": "Palmesøndag",
@@ -174,7 +176,7 @@ function createPageElement(monthIndex) {
 
     const title = document.createElement('div');
     title.className = 'month-title';
-    title.textContent = `${MONTH_NAMES[monthIndex]} 2027`;
+    title.textContent = `${MONTH_NAMES[monthIndex]} ${CAL_YEAR}`;
 
     const grid = createCalendarGrid(monthIndex);
 
@@ -202,7 +204,7 @@ function createCalendarGrid(monthIndex) {
     });
     grid.appendChild(header);
 
-    const firstDayDate = new Date(2027, monthIndex, 1);
+    const firstDayDate = new Date(CAL_YEAR, monthIndex, 1);
     let startDay = firstDayDate.getDay();
     if (startDay === 0) startDay = 7;
 
@@ -643,7 +645,7 @@ async function exportCalendar() {
     btn.disabled = true;
 
     const zip = new JSZip();
-    const projectName = document.getElementById('projectName').value || "Kalender2027";
+    const projectName = document.getElementById('projectName').value || ("Kalender" + CAL_YEAR);
 
     // A4 450 DPI
     // 210mm / 25.4 * 450 = 3720
@@ -674,5 +676,204 @@ async function exportCalendar() {
 
             // --- PHOTOS ---
             const photoIds = monthData[m].photoIds;
-            if (photoIds.length_*
-
+            if (photoIds.length > 0) {
+                const photos = photoIds.map(id => photoLibrary.find(p => p.id === id)).filter(p => p);
+                const totalAreaH = exportH * 0.6;
+
+                const effW = exportW - (padExport * 2);
+                const effH = totalAreaH - (padExport * 2);
+
+                if (effW > 100 && effH > 100) {
+                    const layout = calculateOptimalGrid(photos, effW, effH, gapExport);
+
+                    for (const cell of layout.cells) {
+                        const img = new Image();
+                        img.src = cell.photo.src;
+                        await new Promise(r => img.onload = r);
+
+                        const cx = cell.x + padExport;
+                        const cy = cell.y + padExport;
+                        const cw = cell.width;
+                        const ch = cell.height;
+
+                        let sWidth = img.width;
+                        let sHeight = img.height;
+                        let sx = 0; let sy = 0;
+                        const aspectImg = sWidth / sHeight;
+                        const aspectRect = cw / ch;
+
+                        if (aspectImg > aspectRect) {
+                            const newSW = sHeight * aspectRect;
+                            sx = (sWidth - newSW) / 2;
+                            sWidth = newSW;
+                        } else {
+                            const newSH = sWidth / aspectRect;
+                            sy = (sHeight - newSH) / 2;
+                            sHeight = newSH;
+                        }
+
+                        ctx.drawImage(img, sx, sy, sWidth, sHeight, cx, cy, cw, ch);
+                    }
+                }
+            }
+
+            // --- CALENDAR GRID ---
+            const startY = exportH * 0.6;
+            const calH = exportH * 0.4;
+            const margin = 180; // Scaled 120 * 1.5
+            const contentW = exportW - (margin*2);
+
+            // Month Title
+            ctx.fillStyle = "#111827";
+            ctx.font = fontMain;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillText(MONTH_NAMES[m].toUpperCase() + " " + CAL_YEAR, exportW/2, startY + 75);
+
+            // Grid config
+            const gridY = startY + 300;
+            const gridH = calH - 375;
+            const cellW = contentW / 7;
+            const cellH = gridH / 7;
+
+            // Draw Headers (Man, Tir, ...)
+            ctx.font = fontHeader;
+            ctx.textAlign = "left";
+            const days = ['MAN', 'TIR', 'ONS', 'TOR', 'FRE', 'LØR', 'SØN'];
+
+            // Header Top Line (Thick black)
+            ctx.strokeStyle = "#111827";
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(margin, gridY);
+            ctx.lineTo(exportW - margin, gridY);
+            ctx.stroke();
+
+            for(let i=0; i<7; i++) {
+                const x = margin + (i * cellW);
+                const textWidth = ctx.measureText(days[i]).width;
+                ctx.fillStyle = "#4b5563"; // Grayish
+                ctx.fillText(days[i], x + (cellW/2) - (textWidth/2), gridY + 30);
+            }
+
+            // Header Bottom Line (Thin gray)
+            ctx.strokeStyle = "#9ca3af";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(margin, gridY + 120);
+            ctx.lineTo(exportW - margin, gridY + 120);
+            ctx.stroke();
+
+            // Draw Grid & Dates
+            const firstDate = new Date(CAL_YEAR, m, 1);
+            let startDay = firstDate.getDay(); if(startDay===0) startDay=7;
+            let dayCounter = 1;
+            const daysTotal = DAYS_IN_MONTH[m];
+
+            // Grid Lines Settings
+            ctx.strokeStyle = "#e5e7eb";
+            ctx.lineWidth = 3;
+
+            for (let r = 0; r < 6; r++) {
+                const y = gridY + 120 + (r * cellH);
+
+                if (r > 0) {
+                    ctx.beginPath(); ctx.moveTo(margin, y); ctx.lineTo(exportW-margin, y); ctx.stroke();
+                }
+
+                for (let d = 0; d < 7; d++) {
+                    const x = margin + (d * cellW);
+
+                    if (d > 0) {
+                        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + cellH); ctx.stroke();
+                    }
+
+                    if ((r===0 && d+1 < startDay) || dayCounter > daysTotal) {
+                        if(r===0 && d+1 < startDay) {
+                            ctx.fillStyle = "#f9fafb";
+                            ctx.fillRect(x, y, cellW, cellH);
+                        }
+                    } else {
+                        const cx = x;
+                        const cy = y;
+                        const holidayName = HOLIDAYS_2027[`${m}-${dayCounter}`];
+
+                        // Weekend bg
+                        if (d >= 5) {
+                            ctx.fillStyle = "#f9fafb";
+                            ctx.fillRect(x+1, y+1, cellW-2, cellH-2);
+                        }
+
+                        // Day Number
+                        ctx.fillStyle = "#111827";
+                        if (d >= 5 || holidayName) ctx.fillStyle = "#dc2626"; // Red
+                        ctx.textAlign = "left";
+                        ctx.font = fontDate;
+                        ctx.fillText(dayCounter, cx + 22, cy + 22);
+
+                        // Holiday Name
+                        if (holidayName) {
+                            ctx.font = fontHoliday;
+                            ctx.textAlign = "right";
+                            ctx.fillText(holidayName, cx + cellW - 15, cy + 22);
+                        }
+
+                        // User Notes
+                        const userText = monthData[m].texts[dayCounter];
+                        if (userText) {
+                            ctx.fillStyle = "#4b5563";
+                            ctx.textAlign = "left";
+                            ctx.font = fontUserText;
+                            wrapText(ctx, userText, cx + 22, cy + 120, cellW - 45, 63);
+                        }
+                        dayCounter++;
+                    }
+                }
+            }
+
+            // Grid Bottom Border
+            ctx.strokeStyle = "#e5e7eb";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(margin, gridY + 120 + (6*cellH));
+            ctx.lineTo(exportW - margin, gridY + 120 + (6*cellH));
+            ctx.stroke();
+
+            const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
+            zip.file(`${m+1}_${MONTH_NAMES[m]}.jpg`, blob);
+        }
+
+        const content = await zip.generateAsync({type:"blob"});
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(content);
+        a.download = `${projectName}.zip`;
+        a.click();
+
+    } catch (e) {
+        console.error(e);
+        alert("Feil under eksport: " + e.message);
+    } finally {
+        btn.textContent = "Last ned Kalender (ZIP)";
+        btn.disabled = false;
+    }
+}
+
+function wrapText(context, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+
+    for(let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' ';
+      const metrics = context.measureText(testLine);
+      const testWidth = metrics.width;
+      if (testWidth > maxWidth && n > 0) {
+        context.fillText(line, x, y);
+        line = words[n] + ' ';
+        y += lineHeight;
+      }
+      else {
+        line = testLine;
+      }
+    }
+    context.fillText(line, x, y);
+}
