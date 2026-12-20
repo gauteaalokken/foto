@@ -1,9 +1,32 @@
 title: Første Uke
 date: 2026-12-20
-cover: https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3255.jpg
-openInLightbox: false
+cover: https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3134.jpg
+openInLightbox: true
 blocks:
   - type: image_gallery
     images:
-      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3255.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3134.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3094.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3090.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3134.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3162.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3171.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3213.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3219.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3227.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3229.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3247.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3265.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3266.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3289.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3306.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3331.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3368.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3370.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3376.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3385.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3400.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3401.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3405.jpg
+      - https://pub-3870a4bde8aa48ebb61d76487f736f57.r2.dev/blog/DSCF3425.jpg
     layout: carousel
